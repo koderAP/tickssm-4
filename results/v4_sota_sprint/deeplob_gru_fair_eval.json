@@ -1,0 +1,41 @@
+{
+  "arch": "deeplob_gru_fair",
+  "params": 359357,
+  "steps": 4500,
+  "qat": false,
+  "oot_metrics": {
+    "5s": {
+      "n_buckets": 17293,
+      "vol_ic": 0.5758688479369678,
+      "qlike": 1.8315883057690714,
+      "ret_ic": 0.2715022299853255,
+      "jump_auroc": 0.6384848570541006,
+      "gross_ls_bps": 5863.64794921875,
+      "exec_net_bps": 2155.21533203125,
+      "exec_trades": 8187,
+      "exec_bps_per_trade": 0.26324848320889827
+    },
+    "15s": {
+      "n_buckets": 5762,
+      "vol_ic": 0.7376643368416985,
+      "qlike": 0.8499304236931305,
+      "ret_ic": 0.15520942758263945,
+      "jump_auroc": 0.6491439607113803,
+      "gross_ls_bps": 2250.98095703125,
+      "exec_net_bps": 883.4323120117188,
+      "exec_trades": 3010,
+      "exec_bps_per_trade": 0.29349910698063747
+    },
+    "60s": {
+      "n_buckets": 1437,
+      "vol_ic": 0.8210252384132489,
+      "qlike": 0.42815680069224465,
+      "ret_ic": 0.16889157388580428,
+      "jump_auroc": 0.7189304742485035,
+      "gross_ls_bps": 1298.337890625,
+      "exec_net_bps": 782.03369140625,
+      "exec_trades": 938,
+      "exec_bps_per_trade": 0.8337246177038913
+    }
+  }
+}

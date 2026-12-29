@@ -1,0 +1,189 @@
+\documentclass[border=4pt]{standalone}
+\usepackage{amsmath,amssymb}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta, positioning, calc, fit, backgrounds}
+
+\begin{document}
+\begin{tikzpicture}[
+  font=\sffamily\footnotesize,
+  box/.style={
+    rectangle, rounded corners=3.5pt, draw=black!70, line width=0.65pt,
+    minimum height=0.58cm, minimum width=3.15cm, align=center, inner sep=3.5pt
+  },
+  smallbox/.style={
+    rectangle, rounded corners=3.5pt, draw=black!70, line width=0.65pt,
+    minimum height=0.62cm, minimum width=1.46cm, align=center, inner sep=2.5pt, font=\sffamily\scriptsize
+  },
+  inblue/.style={box, fill=blue!8, minimum width=2.05cm},
+  inmint/.style={box, fill=teal!8, minimum width=2.05cm},
+  norm/.style={box, fill=yellow!16, minimum height=0.48cm},
+  conv/.style={box, fill=orange!13, minimum height=0.52cm},
+  gru/.style={box, fill=violet!10, minimum height=0.52cm},
+  fuse/.style={box, fill=teal!11, minimum height=0.52cm},
+  head/.style={box, fill=red!10, minimum width=3.45cm, minimum height=0.56cm},
+  concat/.style={box, fill=black!6, minimum height=0.48cm},
+  arr/.style={-{Stealth[length=1.9mm, width=1.3mm]}, line width=0.7pt, draw=black!75, rounded corners=2.5pt},
+  skip/.style={-{Stealth[length=1.9mm, width=1.3mm]}, line width=0.7pt, draw=teal!75!black, dashed, rounded corners=3pt},
+]
+
+% ============================================================
+% PANEL (a): End-to-End Architecture (Vaswani-style flow)
+% ============================================================
+\node[inblue] (l2) {\textbf{L2 Book} + $\Delta B_t$\\[-1pt]{\scriptsize\color{black!60}$(10\times 8)$}};
+\node[inblue, above=0.34cm of l2] (lob) {Spatial LOB Conv\\[-1pt]{\scriptsize\color{black!60}Conv1D + Attn + L1}};
+\node[inmint, right=0.65cm of l2] (ev) {\textbf{Event + Causal}\\[-1pt]{\scriptsize\color{black!60}34-d ($\Delta t_t$, HAR, OFI)}};
+
+\coordinate (midin) at ($ (lob.north)!0.5!(ev.north |- lob.north) $);
+\node[concat, above=0.48cm of midin] (cat) {Concat \& Linear ($d_{\text{model}}$)};
+
+% Core L x Oscillatory ZOH block
+\node[norm, above=0.50cm of cat] (n1) {RMSNorm \& In-Proj};
+\node[conv, above=0.32cm of n1] (c1) {Causal Conv1D + SiLU};
+
+\node[smallbox, fill=orange!20] (rzoh) at ($(c1.north) + (-0.88cm, 0.66cm)$) {\textbf{Real ZOH}\\{\tiny Bounded $\tanh$}};
+\node[smallbox, fill=orange!20] (czoh) at ($(c1.north) + ( 0.88cm, 0.66cm)$) {\textbf{Complex ZOH}\\{\tiny $2{\times}2$ Rotary}};
+\coordinate (zohmid) at ($ (rzoh.north)!0.5!(czoh.north) $);
+
+\node[norm, above=0.36cm of zohmid] (add1) {Add \& Out-Proj};
+
+% Residual Hybrid GRU
+\node[gru, above=0.50cm of add1] (gru) {Residual Hybrid GRU};
+
+% Gated Log-HAR & Head
+\node[fuse, above=0.38cm of gru] (fuse) {Gated Fusion + Log-HAR};
+\node[head, above=0.38cm of fuse] (head) {\textbf{DecisionHeadV4} (6 Horizons)};
+
+% Outer L x container
+\begin{scope}[on background layer]
+  \node[rectangle, rounded corners=7pt, fill=black!3, draw=black!35, line width=0.65pt,
+        inner xsep=12pt, inner ysep=8pt, fit=(n1) (c1) (rzoh) (czoh) (add1)] (lbox) {};
+\end{scope}
+\node[left=0.18cm of lbox.west, font=\sffamily\small] {$L\times$};
+
+% Strictly orthogonal arrows (90-degree corners everywhere!)
+\draw[arr] (l2.north) -- (lob.south);
+\coordinate (catL) at ($(cat.south) + (-0.75cm, 0)$);
+\coordinate (catR) at ($(cat.south) + ( 0.75cm, 0)$);
+\draw[arr] (lob.north) -- ++(0, 0.22cm) -| (catL);
+\draw[arr] (ev.north) -- (ev.north |- lob.north) -- ++(0, 0.22cm) -| (catR);
+
+\draw[arr] (cat.north) -- (n1.south);
+\draw[arr] (n1.north) -- (c1.south);
+
+\coordinate (split1) at ($(c1.north) + (0, 0.17cm)$);
+\draw[arr] (c1.north) -- (split1) -| (rzoh.south);
+\draw[arr] (split1) -| (czoh.south);
+
+\coordinate (merge1) at ($(add1.south) + (0, -0.17cm)$);
+\draw[arr] (rzoh.north) |- (merge1) -- (add1.south);
+\draw[arr] (czoh.north) |- (merge1);
+
+% Left-side residual skip inside L x block
+\coordinate (res1start) at ($(cat.north) + (0, 0.20cm)$);
+\draw[arr] (res1start) -| ($(lbox.west) + (0.14cm, 0)$) |- (add1.west);
+
+% L x -> GRU -> Fuse -> Head
+\draw[arr] (add1.north) -- (gru.south);
+\coordinate (res2start) at ($(add1.north) + (0, 0.24cm)$);
+\draw[arr] (res2start) -| ($(lbox.west) + (0.14cm, 0)$) |- (gru.west);
+\draw[arr] (gru.north) -- (fuse.south);
+\draw[arr] (fuse.north) -- (head.south);
+
+% Right-side Log-HAR & causal skip
+\draw[skip] (ev.east) -- ++(0.45cm, 0) |- (fuse.east);
+\node[rotate=90, font=\sffamily\scriptsize\itshape, text=teal!75!black]
+  at ($(ev.east) + (0.68cm, 3.35cm)$) {Direct Log-HAR + Causal Skip};
+
+% Outputs at top
+\foreach \lbltxt/\dx in {Vol/-1.32cm, Ret/-0.48cm, Net Edge/0.42cm, Jump/1.32cm} {
+  \draw[arr, draw=red!65!black] ($(head.north) + (\dx, 0)$) -- ++(0, 0.34cm);
+  \node[anchor=base, font=\sffamily\scriptsize, text=black!85] at ($(head.north) + (\dx, 0.42cm)$) {\lbltxt};
+}
+
+% Panel (a) title
+\node[font=\sffamily\footnotesize\bfseries, above=0.62cm of head] (patitle)
+  {(a) TickSSM 4 End-to-End Streaming Architecture};
+
+% ============================================================
+% PANEL (b): Bounded-Drive Oscillatory ZOH Cell & Stability
+% Full height matched to Panel (a), generous 7.8cm width!
+% ============================================================
+\coordinate (pborig) at ($(ev.east) + (1.85cm, 0.0cm)$);
+
+% Bottom: Adaptive Physical-vs-Event Clock (width 7.8cm)
+\node[rectangle, rounded corners=4pt, draw=teal!65!black, fill=teal!8, line width=0.65pt,
+      minimum width=7.8cm, minimum height=1.18cm, align=center, inner sep=4pt,
+      anchor=south west] (clk) at (pborig)
+  {\textbf{Adaptive Physical-vs-Event Clock}\\[2pt]
+   {\scriptsize $\Delta_t^{\text{eff}} = \operatorname{softplus}(\Delta_{\text{raw},t})\cdot\big(\sigma(g_t)\,\tilde{\Delta t}_t + (1{-}\sigma(g_t))\cdot 0.1\big)$}\\[1pt]
+   {\tiny\color{black!60}Learns smooth interpolation between physical time $\tilde{\Delta t}_t$ and event count}};
+
+% Middle: Real ZOH (3.75cm) + Complex ZOH (3.75cm) with 0.30cm gap
+\node[rectangle, rounded corners=4pt, draw=orange!70!black, fill=orange!9, line width=0.65pt,
+      minimum width=3.75cm, minimum height=2.95cm, text width=3.45cm, align=left, inner sep=5pt,
+      above=0.58cm of clk.north west, anchor=south west] (realbox)
+  {\textbf{\footnotesize Real ZOH ($N_r$ modes)}\\[5pt]
+   {\scriptsize $\omega_t^{(r)} = -\operatorname{expm1}(-\Delta_t^{\text{eff}} A_r)$}\\[4pt]
+   {\scriptsize $\tilde{u}_t = \tanh(u_t B_r) \in (-1,1)$}\\[4pt]
+   {\scriptsize $s_t^{(r)} = (1{-}\omega_t^{(r)})s_{t-1}^{(r)} {+} \omega_t^{(r)}\tilde{u}_t$}\\[6pt]
+   {\scriptsize\color{teal!70!black}\textbf{BIBO:} $|s_t^{(r)}| \le 1\ \forall t$}};
+
+\node[rectangle, rounded corners=4pt, draw=blue!65!black, fill=blue!7, line width=0.65pt,
+      minimum width=3.75cm, minimum height=2.95cm, text width=3.45cm, align=left, inner sep=5pt,
+      above=0.58cm of clk.north east, anchor=south east] (compbox)
+  {\textbf{\footnotesize $2{\times}2$ Rotary ZOH ($N_c$)}\\[5pt]
+   {\scriptsize $a_t = e^{-\Delta_t^{\text{eff}} A_c},\ \theta_t = \Delta_t^{\text{eff}} \Omega_c$}\\[4pt]
+   {\scriptsize $\omega_t^{(c)} = -\operatorname{expm1}(-\Delta_t^{\text{eff}} A_c)$}\\[4pt]
+   {\scriptsize $z_t = a_t R(\theta_t) z_{t-1} + \omega_t^{(c)} \tilde{v}_t$}\\[6pt]
+   {\scriptsize\color{blue!70!black}\textbf{BIBO:} $\|z_t\|_2 \le \sqrt{2}\ \forall t$}};
+
+% Strictly orthogonal arrows from clk to realbox & compbox
+\draw[arr] (clk.north -| realbox.south) -- (realbox.south);
+\draw[arr] (clk.north -| compbox.south) -- (compbox.south);
+
+% Top: Stability Geometry & Fused Triton Box (width 7.8cm, tall 3.85cm)
+\node[rectangle, rounded corners=4pt, draw=black!45, fill=black!2.5, line width=0.65pt,
+      minimum width=7.8cm, minimum height=3.85cm,
+      above=0.52cm of realbox.north west, anchor=south west] (stabbox) {};
+
+% Unit Disk diagram on left side of stabbox
+\begin{scope}[shift={($(stabbox.west) + (1.72cm, 0.04cm)$)}]
+  % Axes
+  \draw[->, black!40, line width=0.55pt] (-1.22, 0) -- (1.25, 0) node[right, font=\tiny] {$\operatorname{Re}$};
+  \draw[->, black!40, line width=0.55pt] (0, -1.12) -- (0, 1.18) node[above, font=\tiny] {$\operatorname{Im}$};
+  % Unbounded danger spiral (dashed red)
+  \draw[red!70!black, dashed, line width=0.85pt]
+    plot[domain=0:3.9, samples=45, variable=\t] ({(0.24 + 0.25*\t)*cos(deg(\t*1.9))}, {(0.24 + 0.25*\t)*sin(deg(\t*1.9))});
+  % Bounded invariant disk r = sqrt(2) scaled to 0.85cm
+  \draw[blue!70!black, fill=blue!10, fill opacity=0.45, line width=0.9pt] (0,0) circle (0.85cm);
+  % Bounded rotary trajectory inside disk
+  \draw[teal!70!black, line width=1.0pt]
+    plot[domain=0:6.0, samples=60, variable=\t] ({(0.68*exp(-0.14*\t) + 0.14)*cos(deg(\t*2.1))}, {(0.68*exp(-0.14*\t) + 0.14)*sin(deg(\t*2.1))});
+  \node[font=\sffamily\tiny\bfseries, text=blue!75!black] at (0.0, -1.38) {Invariant Disk $\|z_t\|_2 \le \sqrt{2}$};
+  \node[font=\sffamily\tiny\bfseries, text=red!75!black] at (-0.80, 1.12) {Unbounded};
+\end{scope}
+
+% Right side of stabbox: Concise structured summary (zero overflow!)
+\node[anchor=west, align=left, font=\sffamily\scriptsize, text width=3.92cm]
+  at ($(stabbox.west) + (3.58cm, 0.0cm)$) {\raggedright
+  \textbf{\footnotesize Invariant Hull \& Fused Triton}\\[4pt]
+  $\bullet$ \textbf{OOT Drift Capped:} $\tanh$ drive bounds unseen-asset spikes (DOGE $|s_t^{(r)}|$: $9.63 \to 0.96$).\\[3.5pt]
+  $\bullet$ \textbf{FP32 Triton Scan:} $21\text{--}52\times$ over PyTorch, bit-exact carry ($0.00$ err).\\[3.5pt]
+  $\bullet$ \textbf{$O(1)$ State:} 11.4\,KB (Nano), 17.0\,KB (Micro), 72.0\,KB (Base).
+};
+
+% Strictly orthogonal arrows into stabbox
+\draw[arr] (realbox.north) -- (stabbox.south -| realbox.north);
+\draw[arr] (compbox.north) -- (stabbox.south -| compbox.north);
+
+% Panel (b) title aligned with Panel (a) title
+\node[font=\sffamily\footnotesize\bfseries] at (stabbox.north |- patitle)
+  {(b) Bounded-Drive Oscillatory ZOH Cell \& Stability};
+
+% Dashed vertical divider between (a) and (b)
+\coordinate (divbot) at ($(ev.east) + (1.28cm, -0.35cm)$);
+\coordinate (divtop) at (divbot |- patitle.north);
+\draw[black!22, dashed, line width=0.6pt] (divbot) -- (divtop);
+
+\end{tikzpicture}
+\end{document}

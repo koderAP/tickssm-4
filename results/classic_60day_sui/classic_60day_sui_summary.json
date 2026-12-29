@@ -1,0 +1,22 @@
+{
+  "nano": {
+    "n_days": 60,
+    "mean_daily_vol_ic": 0.6878504225069432,
+    "pooled_vol_ic": 0.8017689105457158,
+    "mean_daily_qlike": 0.40513282435265674,
+    "mean_var95_err_pp": 5.374936443313375,
+    "total_60d_direct_ls_bps": -11536.560905456543,
+    "win_days": 16,
+    "params": 172696
+  },
+  "base": {
+    "n_days": 60,
+    "mean_daily_vol_ic": 0.7065704532395453,
+    "pooled_vol_ic": 0.8156627833980903,
+    "mean_daily_qlike": 0.3460757714302931,
+    "mean_var95_err_pp": 2.8450497053708332,
+    "total_60d_direct_ls_bps": -16097.776992797852,
+    "win_days": 15,
+    "params": 1412248
+  }
+}

@@ -1,0 +1,29 @@
+# Python / caches
+__pycache__/
+*.py[cod]
+.pytest_cache/
+*.egg-info/
+.DS_Store
+
+# Large data & binary weights (weights hosted on HuggingFace)
+data/
+dist/
+tmp_export/
+*.pt
+*.pth
+*.safetensors
+*.bin
+*.tssm4
+
+# Private / excluded from public PyTorch+Triton release
+rust/
+scripts/export_zoh4_rs.py
+
+# LaTeX build artifacts & tarballs
+paper/*.aux
+paper/*.log
+paper/*.blg
+paper/*.out
+paper/*.tar.gz
+paper/figures/*.aux
+paper/figures/*.log

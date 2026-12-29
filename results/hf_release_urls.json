@@ -1,0 +1,10 @@
+{
+  "namespace": "koderAP",
+  "collection_slug": "koderAP/tickssm-4-6b33ed20b4cfd3cb0cd662ef",
+  "collection_url": "https://huggingface.co/collections/koderAP/tickssm-4-6b33ed20b4cfd3cb0cd662ef",
+  "repos": [
+    "https://huggingface.co/koderAP/tickssm-4-nano",
+    "https://huggingface.co/koderAP/tickssm-4-micro",
+    "https://huggingface.co/koderAP/tickssm-4-base"
+  ]
+}

@@ -1,0 +1,204 @@
+\begin{thebibliography}{30}
+\providecommand{\natexlab}[1]{#1}
+\providecommand{\url}[1]{\texttt{#1}}
+\expandafter\ifx\csname urlstyle\endcsname\relax
+  \providecommand{\doi}[1]{doi: #1}\else
+  \providecommand{\doi}{doi: \begingroup \urlstyle{rm}\Url}\fi
+
+\bibitem[Ansari et~al.(2024)Ansari, Stella, Turkmen, Zhang, Mercado, Shen,
+  Shchur, Rangapuram, Arango, Kapoor, et~al.]{ansari2024chronos}
+Abdul~Fatir Ansari, Lorenzo Stella, Caner Turkmen, Xiyuan Zhang, Pedro Mercado,
+  Huibin Shen, Oleksandr Shchur, Syama~Sundar Rangapuram, Sebastian~Pineda
+  Arango, Shubham Kapoor, et~al.
+\newblock Chronos: Learning the language of time series.
+\newblock In \emph{Transactions on Machine Learning Research (TMLR)}, 2024.
+
+\bibitem[Avellaneda and Stoikov(2008)]{avellaneda2008high}
+Marco Avellaneda and Sasha Stoikov.
+\newblock High-frequency trading in a limit order book.
+\newblock \emph{Quantitative Finance}, 8\penalty0 (3):\penalty0 217--224, 2008.
+
+\bibitem[Bacry et~al.(2015)Bacry, Mastromatteo, and Muzy]{bacry2015hawkes}
+Emmanuel Bacry, Iacopo Mastromatteo, and Jean-Fran{\c{c}}ois Muzy.
+\newblock Hawkes processes in finance.
+\newblock \emph{Market Microstructure and Liquidity}, 1\penalty0 (1), 2015.
+
+\bibitem[Berti and Kasneci(2025)]{berti2025tlob}
+Leonardo Berti and Gjergji Kasneci.
+\newblock {TLOB}: A novel transformer model with dual attention for price trend
+  prediction with limit order book data.
+\newblock \emph{arXiv preprint arXiv:2502.15757}, 2025.
+
+\bibitem[Cho et~al.(2014)Cho, van Merri{\"e}nboer, Gulcehre, Bahdanau,
+  Bougares, Schwenk, and Bengio]{cho2014gru}
+Kyunghyun Cho, Bart van Merri{\"e}nboer, Caglar Gulcehre, Dzmitry Bahdanau,
+  Fethi Bougares, Holger Schwenk, and Yoshua Bengio.
+\newblock Learning phrase representations using {RNN} encoder-decoder for
+  statistical machine translation.
+\newblock \emph{Empirical Methods in Natural Language Processing (EMNLP)},
+  2014.
+
+\bibitem[Cont et~al.(2014)Cont, Kukanov, and Stoikov]{cont2014ofi}
+Rama Cont, Arseniy Kukanov, and Sasha Stoikov.
+\newblock The price impact of order book events.
+\newblock \emph{Journal of Financial Econometrics}, 12\penalty0 (1):\penalty0
+  47--88, 2014.
+
+\bibitem[Corsi(2009)]{corsi2009har}
+Fulvio Corsi.
+\newblock A simple approximate long-memory model of realized volatility.
+\newblock \emph{Journal of Financial Econometrics}, 7\penalty0 (2):\penalty0
+  174--196, 2009.
+
+\bibitem[Dao and Gu(2024)]{dao2024mamba2}
+Tri Dao and Albert Gu.
+\newblock Transformers are {SSM}s: Generalized models and efficient algorithms
+  through structured state space duality.
+\newblock In \emph{International Conference on Machine Learning (ICML)}, 2024.
+
+\bibitem[Das et~al.(2024)Das, Kong, Sen, and Zhou]{das2024timesfm}
+Abhimanyu Das, Weihao Kong, Rajat Sen, and Yichen Zhou.
+\newblock A decoder-only foundation model for time-series forecasting.
+\newblock In \emph{International Conference on Machine Learning (ICML)}, 2024.
+
+\bibitem[De et~al.(2024)De, Smith, Fernando, Botev, Cristian-Muraru, Gu,
+  Haroun, Berrada, Chen, Srinivasan, et~al.]{de2024griffin}
+Soham De, Samuel~L. Smith, Anushan Fernando, Aleksandar Botev, George
+  Cristian-Muraru, Albert Gu, Ruba Haroun, Leonard Berrada, Yutian Chen,
+  Srivatsan Srinivasan, et~al.
+\newblock Griffin: Mixing gated linear recurrences with local attention for
+  efficient language models.
+\newblock In \emph{arXiv preprint arXiv:2402.19427}, 2024.
+
+\bibitem[Gu and Dao(2023)]{gu2023mamba}
+Albert Gu and Tri Dao.
+\newblock Mamba: Linear-time sequence modeling with selective state spaces.
+\newblock \emph{arXiv preprint arXiv:2312.00752}, 2023.
+
+\bibitem[Gu et~al.(2022{\natexlab{a}})Gu, Goel, and R{\'e}]{gu2022s4}
+Albert Gu, Karan Goel, and Christopher R{\'e}.
+\newblock Efficiently modeling long sequences with structured state spaces.
+\newblock In \emph{International Conference on Learning Representations
+  (ICLR)}, 2022{\natexlab{a}}.
+
+\bibitem[Gu et~al.(2022{\natexlab{b}})Gu, Gupta, Goel, and R{\'e}]{gu2022s4d}
+Albert Gu, Ankit Gupta, Karan Goel, and Christopher R{\'e}.
+\newblock On the parameterization and initialization of diagonal state space
+  models.
+\newblock In \emph{Advances in Neural Information Processing Systems
+  (NeurIPS)}, 2022{\natexlab{b}}.
+
+\bibitem[Jacob et~al.(2018)Jacob, Kligys, Chen, Zhu, Tang, Howard, Adam, and
+  Kalenichenko]{jacob2018quantization}
+Benoit Jacob, Skirmantas Kligys, Bo~Chen, Menglong Zhu, Matthew Tang, Andrew
+  Howard, Hartwig Adam, and Dmitry Kalenichenko.
+\newblock Quantization and training of neural networks for efficient
+  integer-arithmetic-only inference.
+\newblock In \emph{IEEE/CVF Conference on Computer Vision and Pattern
+  Recognition (CVPR)}, 2018.
+
+\bibitem[Ke et~al.(2017)Ke, Meng, Finley, Wang, Chen, Ma, Ye, and
+  Liu]{ke2017lightgbm}
+Guolin Ke, Qi~Meng, Thomas Finley, Taifeng Wang, Wei Chen, Weidong Ma, Qiwei
+  Ye, and Tie-Yan Liu.
+\newblock {LightGBM}: A highly efficient gradient boosting decision tree.
+\newblock In \emph{Advances in Neural Information Processing Systems
+  (NeurIPS)}, 2017.
+
+\bibitem[Kisiel and Gorse(2022)]{kisiel2022axiallob}
+Damian Kisiel and Denise Gorse.
+\newblock {Axial-LOB}: High frequency trading with axial attention.
+\newblock \emph{arXiv preprint arXiv:2212.01807}, 2022.
+
+\bibitem[Kolm et~al.(2023)Kolm, Turiel, and Westray]{kolm2023deep}
+Petter~N. Kolm, Jeremy Turiel, and Nicholas Westray.
+\newblock Deep order flow imbalance: Extracting alpha at multiple horizons from
+  the limit order book.
+\newblock \emph{Mathematical Finance}, 33\penalty0 (4):\penalty0 1044--1081,
+  2023.
+
+\bibitem[Ntakaris et~al.(2018)Ntakaris, Magris, Kanniainen, Gabbouj, and
+  Iosifidis]{ntakaris2018fi2010}
+Adamantios Ntakaris, Martin Magris, Juho Kanniainen, Moncef Gabbouj, and
+  Alexandros Iosifidis.
+\newblock Benchmark dataset for mid-price forecasting of limit order book data
+  with machine learning methods.
+\newblock \emph{Journal of Forecasting}, 37\penalty0 (8):\penalty0 852--866,
+  2018.
+
+\bibitem[Orvieto et~al.(2023)Orvieto, Smith, Gu, Fernando, Gulcehre, Pascanu,
+  and De]{orvieto2023lru}
+Antonio Orvieto, Samuel~L. Smith, Albert Gu, Anushan Fernando, Caglar Gulcehre,
+  Razvan Pascanu, and Soham De.
+\newblock Resurrecting recurrent neural networks for long sequences.
+\newblock In \emph{International Conference on Machine Learning (ICML)}, 2023.
+
+\bibitem[Pandey(2026)]{pandey2026tickssm3}
+Anubhav Pandey.
+\newblock {TickSSM} 3: Nested multi-horizon order-flow forecasting with fused
+  continuous-time scans.
+\newblock \emph{arXiv preprint arXiv:2612.26164}, 2026.
+
+\bibitem[Patton(2011)]{patton2011qlike}
+Andrew~J. Patton.
+\newblock Volatility forecast comparison using imperfect volatility proxies.
+\newblock \emph{Journal of Econometrics}, 160\penalty0 (1):\penalty0 246--256,
+  2011.
+
+\bibitem[Sirignano and Cont(2019)]{sirignano2019universal}
+Justin Sirignano and Rama Cont.
+\newblock Universal features of price formation in financial markets:
+  Perspectives from deep learning.
+\newblock \emph{Quantitative Finance}, 19\penalty0 (9):\penalty0 1449--1459,
+  2019.
+
+\bibitem[Smith et~al.(2023)Smith, Warrington, and Linderman]{smith2023s5}
+Jimmy T.~H. Smith, Andrew Warrington, and Scott~W. Linderman.
+\newblock Simplified state space layers for sequence modeling.
+\newblock In \emph{International Conference on Learning Representations
+  (ICLR)}, 2023.
+
+\bibitem[Tillet et~al.(2019)Tillet, Kung, and Cox]{tillet2019triton}
+Philippe Tillet, H.~T. Kung, and David Cox.
+\newblock Triton: An intermediate language and compiler for tiled neural
+  network computations.
+\newblock In \emph{ACM SIGPLAN International Workshop on Machine Learning and
+  Programming Languages (MAPL)}, 2019.
+
+\bibitem[Tran et~al.(2021)Tran, Iosifidis, Kanniainen, and
+  Gabbouj]{tran2021binctabl}
+Dat~Thanh Tran, Alexandros Iosifidis, Juho Kanniainen, and Moncef Gabbouj.
+\newblock Data normalization for bilinear structures in high-frequency
+  financial time-series.
+\newblock \emph{International Conference on Pattern Recognition (ICPR)}, 2021.
+
+\bibitem[Wallbridge(2020)]{wallbridge2020translob}
+James Wallbridge.
+\newblock Transformers for limit order books.
+\newblock \emph{arXiv preprint arXiv:2003.00130}, 2020.
+
+\bibitem[Woo et~al.(2024)Woo, Liu, Kumar, Xiong, Savarese, and
+  Sahoo]{woo2024moirai}
+Gerald Woo, Chenghao Liu, Akshat Kumar, Caiming Xiong, Silvio Savarese, and
+  Doyen Sahoo.
+\newblock Unified training of universal time series forecasting transformers.
+\newblock In \emph{International Conference on Machine Learning (ICML)}, 2024.
+
+\bibitem[Xu et~al.(2018)Xu, Gould, and Howison]{xu2018multi}
+Ke~Xu, Martin~D. Gould, and Sam~D. Howison.
+\newblock Multi-level order-flow imbalance in a limit order book.
+\newblock \emph{Market Microstructure and Liquidity}, 4\penalty0 (3--4), 2018.
+
+\bibitem[Zhang and Sennrich(2019)]{zhang2019rmsnorm}
+Biao Zhang and Rico Sennrich.
+\newblock Root mean square layer normalization.
+\newblock \emph{Advances in Neural Information Processing Systems (NeurIPS)},
+  2019.
+
+\bibitem[Zhang et~al.(2019)Zhang, Zohren, and Roberts]{zhang2019deeplob}
+Zihao Zhang, Stefan Zohren, and Stephen Roberts.
+\newblock {DeepLOB}: Deep convolutional neural networks for limit order books.
+\newblock \emph{IEEE Transactions on Signal Processing}, 67\penalty0
+  (11):\penalty0 3001--3012, 2019.
+
+\end{thebibliography}
