@@ -310,7 +310,7 @@ Table~\ref{tab:60day} and Figure~\ref{fig:60day} evaluate L1 trade-only \texttt{
 
 \begin{table}[t]
 \centering
-\caption{\textbf{Classic 60-Day Continuous \texttt{SUIUSDT} Benchmark (Oct 14 to Dec 12, 2026; 21 Months OOT, L1 trade-only mode).} Baseline rows reproduced from \citet{pandey2026tickssm3}. TickSSM 4 Base sets a new best on both pooled Vol-60s RankIC and QLIKE.}
+\caption{\textbf{Classic 60-Day Continuous \texttt{SUIUSDT} Benchmark (Oct 14 to Dec 12, 2026; 21 Months OOT, L1 trade-only mode).} $\dagger$60-day baseline results reproduced from \citet{pandey2026tickssm3}. TickSSM 4 Base sets a new best on both pooled Vol-60s RankIC and QLIKE.}
 \label{tab:60day}
 \setlength{\tabcolsep}{3.5pt}
 \scriptsize
@@ -318,9 +318,9 @@ Table~\ref{tab:60day} and Figure~\ref{fig:60day} evaluate L1 trade-only \texttt{
 \toprule
 \textbf{Model (L1 Trade-Only)} & \textbf{Params} & \textbf{Pooled VolIC}$\uparrow$ & \textbf{Daily VolIC}$\uparrow$ & \textbf{QLIKE}$\downarrow$ & \textbf{VaR-95 Err (pp)}$\downarrow$ & \textbf{60d Direct L/S} \\
 \midrule
-HAR \citep{pandey2026tickssm3} & 6 & .662 & - & .427 & 4.70 & - \\
-LightGBM \citep{pandey2026tickssm3} & 150K & .726 & - & 6.379 & 3.83 & - \\
-TickSSM 3 \citep{pandey2026tickssm3} & 3.54M & .684 & - & 1.182 & \textbf{1.67} & - \\
+HAR \citep{corsi2009har}$^\dagger$ & 6 & .662 & - & .427 & 4.70 & - \\
+LightGBM \citep{ke2017lightgbm}$^\dagger$ & 150K & .726 & - & 6.379 & 3.83 & - \\
+TickSSM 3 \citep{pandey2026tickssm3}$^\dagger$ & 3.54M & .684 & - & 1.182 & \textbf{1.67} & - \\
 \midrule
 \textbf{TickSSM 4 Nano (L1)} & 173K & \underline{.802} & .688 & \underline{.405} & 5.37 & $-$11,537 (16/60d) \\
 \textbf{TickSSM 4 Base (L1)} & 1.41M & \textbf{.816} & \textbf{.707} & \textbf{.346} & \underline{2.85} & $-$16,098 (15/60d) \\
