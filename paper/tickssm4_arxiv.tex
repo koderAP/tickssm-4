@@ -1,45 +1,17 @@
 \documentclass[11pt]{article}
 \usepackage{neurips_preprint}
-\usepackage{tikz}
-
-% Crisp inline vector icons for GitHub and HuggingFace (100% pdflatex/arXiv-safe)
-\newcommand{\ghicon}{%
-  \raisebox{-0.20em}{%
-    \begin{tikzpicture}[scale=0.145, baseline=0]
-      \fill[black!85] (0,0) circle (1.05);
-      \fill[white] (-0.36,0.16) circle (0.14) (0.36,0.16) circle (0.14);
-      \fill[white] (-0.52,0.52) -- (-0.28,0.72) -- (-0.16,0.48) -- cycle;
-      \fill[white] (0.52,0.52) -- (0.28,0.72) -- (0.16,0.48) -- cycle;
-      \fill[white] (0,-0.02) ellipse (0.62 and 0.44);
-      \fill[black!85] (-0.24,0.04) circle (0.10) (0.24,0.04) circle (0.10);
-      \fill[white] (-0.28,-0.98) rectangle (0.28,-0.40);
-    \end{tikzpicture}%
-  }%
-}
-\newcommand{\hficon}{%
-  \raisebox{-0.20em}{%
-    \begin{tikzpicture}[scale=0.145, baseline=0]
-      \fill[orange!55!yellow] (0,0) circle (1.02);
-      \draw[orange!70!black, line width=0.35pt] (0,0) circle (1.02);
-      \fill[black!85] (-0.34,0.22) circle (0.12) (0.34,0.22) circle (0.12);
-      \fill[red!55!orange, opacity=0.45] (-0.54,-0.04) circle (0.18) (0.54,-0.04) circle (0.18);
-      \draw[black!85, line width=0.55pt, line cap=round] (-0.34,-0.16) .. controls (-0.16,-0.42) and (0.16,-0.42) .. (0.34,-0.16);
-      \fill[orange!65!yellow, draw=orange!70!black, line width=0.3pt] (-0.82,-0.52) ellipse (0.28 and 0.22);
-      \fill[orange!65!yellow, draw=orange!70!black, line width=0.3pt] (0.82,-0.52) ellipse (0.28 and 0.22);
-    \end{tikzpicture}%
-  }%
-}
+\usepackage{fontawesome5}
 
 \title{{\Large TickSSM 4: Bounded-Drive Oscillatory State Space Models}\\[-2pt]{\Large for Full Limit Order Book Microstructure Forecasting}}
 
 \author{
   Anubhav Pandey \\
   Indian Institute of Technology Delhi \\
-  \texttt{anubhavpandey.iitd@gmail.com} \\[6pt]
+  \texttt{anubhavpandey.iitd@gmail.com} \\[7pt]
   {\small
-  \href{https://github.com/koderAP/tickssm-4}{\ghicon\ \texttt{github.com/koderAP/tickssm-4}}
+  \href{https://github.com/koderAP/tickssm-4}{\raisebox{-0.04em}{\faGithub}\ \texttt{github.com/koderAP/tickssm-4}}
   \quad$\vert$\quad
-  \href{https://huggingface.co/collections/koderAP/tickssm-4-6b33ed20b4cfd3cb0cd662ef}{\hficon\ \texttt{hf.co/collections/koderAP/tickssm-4}}}
+  \href{https://huggingface.co/collections/koderAP/tickssm-4-6b33ed20b4cfd3cb0cd662ef}{\raisebox{-0.18em}{\includegraphics[height=1.08em]{figures/hf_logo.png}}\ \texttt{hf.co/collections/koderAP/tickssm-4}}}
 }
 
 \begin{document}
@@ -47,7 +19,7 @@
 \thispagestyle{firstpage}
 
 \begin{abstract}
-Continuous-time state space models (SSMs) offer $O(1)$ streaming memory over irregular financial event streams, yet prior trade-only formulations suffer from four practical weaknesses: blindness to multi-level limit order book (LOB) liquidity, real-only exponential decay that misses oscillatory bid--ask bounce and queue-depletion cycles, unbounded recurrent drives that drift on unseen assets, and gross-return objectives that lose money once bid--ask spreads are crossed. We introduce \textbf{TickSSM 4}, a unified L2 order-book and trade-stream architecture spanning three parameter tiers---\textbf{TickSSM 4 Nano} (178.6K), \textbf{TickSSM 4 Micro} (389.0K), and \textbf{TickSSM 4 Base} (1.43M)---requiring only 11.4--72.0\,KB of $O(1)$ FP32 streaming state. TickSSM 4 combines: (i) a scale-invariant 10-level L2 + instantaneous book-delta ($\Delta B_t$) spatial encoder; (ii) a \textbf{Bounded-Drive Oscillatory ZOH} block pairing real exponential modes with $2{\times}2$ damped rotary complex modes under a convex $\tanh$ drive that provably guarantees $|s_t^{(r)}| \le 1$ and $\|z_t^{(c)}\|_2 \le \sqrt{2}$ forever (cutting unseen-asset peak state norm $10.1\times$ from $9.63$ to $0.96$); (iii) a top residual hybrid GRU layer and exact Log-HAR residual anchor; and (iv) an execution-aware multi-horizon head trained directly on spread-crossing net payoffs alongside custom fused FP32 Triton real-and-complex ZOH kernels ($21\times$--$52\times$ faster than PyTorch loops, $0.00$ chunk-carry error). Across 3.53M Near-OOT events (Jun 2025, unseen \texttt{DOGE}/\texttt{XRP}), all three TickSSM 4 tiers (FP32 and INT8 QAT) outperform \texttt{HAR-L2}, 74-feature \texttt{LightGBM-L2}, \texttt{Ridge-L2}, frozen 3.54M \texttt{TickSSM 3}, and a matched \texttt{DeepLOB-GRU} ($\Delta B_t$) baseline on 60s net-of-spread PnL (reaching $+1{,}015.0$\,bps on \texttt{Base} and $+992.1$\,bps on \texttt{Nano} INT8 vs.\ $+782.0$\,bps \texttt{DeepLOB-GRU}, $+670.8$\,bps \texttt{LightGBM-L2}, and $-554.7$\,bps \texttt{TickSSM 3}). Under 4--6 month Far-OOT stress (8.37M events, Aug+Oct 2025, unseen \texttt{SUI}/\texttt{AVAX}), \texttt{LightGBM-L2} ($-813.0$\,bps), \texttt{TickSSM 3} ($-422.6$\,bps), and \texttt{DeepLOB-GRU} ($-403.9$\,bps) all turn deeply negative while \texttt{TickSSM 4 Base} INT8 stays strictly profitable ($+344.4$\,bps, QLIKE $0.210$). On a 21-month OOT 60-day continuous \texttt{SUIUSDT} benchmark, \texttt{TickSSM 4 Base} achieves $+0.816$ pooled volatility RankIC and $0.346$ QLIKE ($3.42\times$ lower than \texttt{TickSSM 3} and $18.4\times$ lower than \texttt{LightGBM}). Pretrained weights (\texttt{Nano}, \texttt{Micro}, \texttt{Base}; FP32 \& INT8 QAT \texttt{.safetensors}) are publicly released at \href{https://huggingface.co/collections/koderAP/tickssm-4-6b33ed20b4cfd3cb0cd662ef}{\texttt{huggingface.co/collections/koderAP/tickssm-4}}.
+Trade-only continuous-time state space models (SSMs) offer $O(1)$ streaming memory on irregular financial streams but miss multi-level limit order book (LOB) liquidity, oscillatory order-flow dynamics, bounded unseen-asset stability, and spread-crossing execution realism. We introduce \textbf{TickSSM 4}, a compact L2+trade model family---\textbf{Nano} (178.6K), \textbf{Micro} (389.0K), and \textbf{Base} (1.43M) requiring 11.4--72.0\,KB of $O(1)$ FP32 state---built around four components: a scale-invariant 10-level L2 + book-delta ($\Delta B_t$) spatial encoder; a \textbf{Bounded-Drive Oscillatory ZOH} block pairing real exponential and $2{\times}2$ damped rotary complex modes under a convex $\tanh$ drive that provably guarantees $|s_t^{(r)}| \le 1$ and $\|z_t^{(c)}\|_2 \le \sqrt{2}$ (cutting unseen-asset peak state norm $10.1\times$ from $9.63$ to $0.96$); a residual hybrid GRU with exact Log-HAR anchoring; and an execution-aware multi-horizon head accelerated by fused FP32 Triton kernels ($21\times$--$52\times$ faster than PyTorch loops, $0.00$ carry error). On 3.53M Near-OOT events (Jun 2025, unseen \texttt{DOGE}/\texttt{XRP}), all three tiers beat \texttt{HAR-L2}, 74-feature \texttt{LightGBM-L2} ($+670.8$\,bps), \texttt{Ridge-L2}, frozen 3.54M \texttt{TickSSM 3} ($-554.7$\,bps), and matched \texttt{DeepLOB-GRU} ($+782.0$\,bps) on 60s net-of-spread PnL, reaching $+1{,}015.0$\,bps (\texttt{Base}) and $+992.1$\,bps (\texttt{Nano} INT8). Under 4--6 month Far-OOT stress (8.37M events, unseen \texttt{SUI}/\texttt{AVAX}), every baseline turns negative ($-398$ to $-813$\,bps) while \texttt{TickSSM 4 Base} INT8 stays profitable ($+344.4$\,bps, QLIKE $0.210$). On 21-month OOT 60-day \texttt{SUIUSDT}, \texttt{Base} achieves $+0.816$ pooled VolIC and $0.346$ QLIKE ($3.42\times$ lower than \texttt{TickSSM 3}).
 \end{abstract}
 
 % ==============================================================================
