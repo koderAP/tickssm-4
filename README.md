@@ -2,6 +2,7 @@
 
 **Bounded-Drive Oscillatory State Space Models for Full Limit Order Book Microstructure Forecasting**
 
+[![arXiv](https://img.shields.io/badge/arXiv-2612.47039-b31b1b.svg?style=flat-square)](https://arxiv.org/abs/2612.47039)
 [![HuggingFace Collection](https://img.shields.io/badge/🤗%20HuggingFace-TickSSM%204%20Collection-FFD21E?style=flat-square)](https://huggingface.co/collections/koderAP/tickssm-4-6b33ed20b4cfd3cb0cd662ef)
 [![License](https://img.shields.io/badge/License-Apache%202.0-blue?style=flat-square)](https://www.apache.org/licenses/LICENSE-2.0)
 
@@ -92,7 +93,7 @@ model.load_state_dict(load_file(hf_hub_download(repo_id, "model.safetensors")))
 @article{pandey2026tickssm4,
   title   = {TickSSM 4: Bounded-Drive Oscillatory State Space Models for Full Limit Order Book Microstructure Forecasting},
   author  = {Pandey, Anubhav},
-  journal = {arXiv preprint},
+  journal = {arXiv preprint arXiv:2612.47039},
   year    = {2026}
 }
 ```
