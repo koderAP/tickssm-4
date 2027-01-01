@@ -303,7 +303,7 @@ def make_fig5_execution_utility(diag: dict) -> None:
     ax2_r.bar(x_pos, n_trades, width=0.48, color="#C5DBEE", edgecolor="#7FA2C4", linewidth=0.5, alpha=0.72, zorder=1, label="Trades $N$ (Nano I8)")
     ax2_r.set_ylabel("Trades Executed ($N$)", color="#4A647E", fontsize=7.2)
     ax2_r.tick_params(axis="y", colors="#4A647E", labelsize=6.8)
-    ax2_r.set_ylim(0, max(n_trades) * 1.25)
+    ax2_r.set_ylim(0, max(n_trades) * 1.55)
 
     ax2.set_zorder(ax2_r.get_zorder() + 1)
     ax2.patch.set_visible(False)
@@ -442,9 +442,10 @@ def make_fig8_latency_and_equities() -> None:
     (b) FI-2010 10-level Nasdaq Nordic Equity LOB Macro-F1 (%) vs. DeepLOB-GRU & published SOTA.
     """
     lat = load_json(RES / "v42_upgrade" / "latency_shuffle_jump.json")
+    lat_lt = load_json(RES / "v42_upgrade" / "lob_transformer_latency_shuffle.json")
     fi = load_json(RES / "v42_upgrade" / "fi2010_benchmark.json")
 
-    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(5.7, 2.45))
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(5.8, 2.55))
 
     # (a) Latency delay sweep (0..1000ms)
     ms = [0, 50, 100, 250, 500, 1000]
@@ -452,7 +453,7 @@ def make_fig8_latency_and_equities() -> None:
     # Shaded 50-shuffle sanity band (Jun 2025 Nano -378 +/- 184)
     ax1.axhspan(-562, -193, color="#FADBD8", alpha=0.45, zorder=0, label="50-Shuffle Null")
 
-    for split, ls, mk_sz in (("jun2025", "-", 3.4), ("far_oot", "--", 3.0)):
+    for split, ls, mk_sz in (("jun2025", "-", 3.3), ("far_oot", "--", 2.9)):
         for key, lbl, col, mk in [
             ("nano_v4_qat", "Nano I8", C_NANO, "o"),
             ("base_v4_qat", "Base I8", C_BASEQ, "s"),
@@ -465,6 +466,11 @@ def make_fig8_latency_and_equities() -> None:
             ys = [lat[split][key]["latency_net_bps"][str(m)] for m in ms]
             tag = f"{lbl} ({'Jun' if split == 'jun2025' else 'Far'})"
             ax1.plot(ms, ys, color=col, ls=ls, marker=mk, ms=mk_sz, lw=1.35, label=tag)
+        ys_lt = [lat_lt[split]["latency_net_bps"][str(m)] for m in ms]
+        ax1.plot(
+            ms, ys_lt, color="#6C3483", ls=ls, marker="^", ms=mk_sz, lw=1.25,
+            label=f"Transf. ({'Jun' if split == 'jun2025' else 'Far'})",
+        )
 
     ax1.set_xlabel("Execution Entry Latency $\\delta_{\\mathrm{lat}}$ (ms)")
     ax1.set_ylabel("60s Net-of-Spread PnL (bps)")
@@ -474,7 +480,7 @@ def make_fig8_latency_and_equities() -> None:
     ax1.grid(True, linestyle=":")
     ax1.legend(
         loc="upper center", bbox_to_anchor=(0.48, -0.25),
-        frameon=False, fontsize=5.7, ncol=2, columnspacing=0.9, handlelength=2.0,
+        frameon=False, fontsize=5.2, ncol=2, columnspacing=0.8, handlelength=1.8,
     )
 
     # (b) FI-2010 10-Level Equity LOB Macro-F1 (%)
@@ -492,11 +498,16 @@ def make_fig8_latency_and_equities() -> None:
     for bars, col in ((b1, C_NANO), (b2, "#9A6700")):
         for bar in bars:
             h = bar.get_height()
-            ax2.text(
-                bar.get_x() + bar.get_width() / 2, h + 0.55, f"{h:.1f}",
-                ha="center", va="bottom", fontsize=6.0, fontweight="bold", color=col,
-                zorder=5, bbox=dict(facecolor="white", edgecolor="none", pad=0.5, alpha=0.85),
-            )
+            if abs(h - 79.93) < 0.5:
+                ax2.text(
+                    bar.get_x() + bar.get_width() / 2, h - 2.0, f"{h:.1f}",
+                    ha="center", va="bottom", fontsize=6.0, fontweight="bold", color="white", zorder=5,
+                )
+            else:
+                ax2.text(
+                    bar.get_x() + bar.get_width() / 2, h + 0.55, f"{h:.1f}",
+                    ha="center", va="bottom", fontsize=6.0, fontweight="bold", color=col, zorder=5,
+                )
 
     ax2.set_xticks(x)
     ax2.set_xticklabels(ks)
@@ -507,7 +518,7 @@ def make_fig8_latency_and_equities() -> None:
     ax2.grid(True, axis="y", linestyle=":")
     ax2.legend(
         loc="upper center", bbox_to_anchor=(0.48, -0.25),
-        frameon=False, fontsize=5.7, ncol=2, columnspacing=0.8, handlelength=1.8,
+        frameon=False, fontsize=5.2, ncol=2, columnspacing=0.8, handlelength=1.8,
     )
 
     fig.tight_layout(pad=0.55, w_pad=0.85)

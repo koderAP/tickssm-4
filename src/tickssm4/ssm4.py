@@ -343,27 +343,39 @@ class OscillatoryZOHBlock(nn.Module):
 
         dt_eff = self._compute_dt_eff(dt_raw, clk_raw, dt_t)  # (B, D)
 
-        # Real ZOH update (bounded-drive)
+        # Real ZOH update (bounded or unbounded drive)
         a_real_rates = torch.exp(self.log_a_real.float().clamp(-12.0, 5.0))
         alpha_r = (dt_eff.unsqueeze(-1) * a_real_rates).clamp(0.0, 50.0)
         decay_r = torch.exp(-alpha_r)
         omega_r = -torch.expm1(-alpha_r)
-        h_real = decay_r * state.h_real + omega_r * torch.tanh(u_act.unsqueeze(-1) * B_real.unsqueeze(1))
-
-        # Oscillatory complex ZOH update (bounded-drive)
-        a_osc_rates = torch.exp(self.log_a_osc.float().clamp(-10.0, 5.0))
-        w_osc_rates = torch.exp(self.log_omega_osc.float().clamp(-6.0, 4.0))
-        alpha_c = (dt_eff.unsqueeze(-1) * a_osc_rates).clamp(0.0, 50.0)
-        theta_c = dt_eff.unsqueeze(-1) * w_osc_rates
-        r_c = torch.exp(-alpha_c)
-        omega_c = -torch.expm1(-alpha_c)
-        a_re = r_c * torch.cos(theta_c)
-        a_im = r_c * torch.sin(theta_c)
-        h_ore = a_re * state.h_osc_re - a_im * state.h_osc_im + omega_c * torch.tanh(u_act.unsqueeze(-1) * B_ore.unsqueeze(1))
-        h_oim = a_re * state.h_osc_im + a_im * state.h_osc_re + omega_c * torch.tanh(u_act.unsqueeze(-1) * B_oim.unsqueeze(1))
-
+        drv_r = u_act.unsqueeze(-1) * B_real.unsqueeze(1)
+        if self.use_bounded_drive:
+            drv_r = torch.tanh(drv_r)
+        h_real = decay_r * state.h_real + omega_r * drv_r
         y_real = (h_real * C_real.unsqueeze(1)).sum(dim=-1)
-        y_osc = (h_ore * C_ore.unsqueeze(1) + h_oim * C_oim.unsqueeze(1)).sum(dim=-1)
+
+        # Oscillatory complex ZOH update (optional)
+        if self.n_osc > 0:
+            a_osc_rates = torch.exp(self.log_a_osc.float().clamp(-10.0, 5.0))
+            w_osc_rates = torch.exp(self.log_omega_osc.float().clamp(-6.0, 4.0))
+            alpha_c = (dt_eff.unsqueeze(-1) * a_osc_rates).clamp(0.0, 50.0)
+            theta_c = dt_eff.unsqueeze(-1) * w_osc_rates
+            r_c = torch.exp(-alpha_c)
+            omega_c = -torch.expm1(-alpha_c)
+            a_re = r_c * torch.cos(theta_c)
+            a_im = r_c * torch.sin(theta_c)
+            drv_re = u_act.unsqueeze(-1) * B_ore.unsqueeze(1)
+            drv_im = u_act.unsqueeze(-1) * B_oim.unsqueeze(1)
+            if self.use_bounded_drive:
+                drv_re = torch.tanh(drv_re)
+                drv_im = torch.tanh(drv_im)
+            h_ore = a_re * state.h_osc_re - a_im * state.h_osc_im + omega_c * drv_re
+            h_oim = a_re * state.h_osc_im + a_im * state.h_osc_re + omega_c * drv_im
+            y_osc = (h_ore * C_ore.unsqueeze(1) + h_oim * C_oim.unsqueeze(1)).sum(dim=-1)
+        else:
+            h_ore, h_oim = state.h_osc_re, state.h_osc_im
+            y_osc = torch.zeros_like(y_real)
+
         y = (y_real + y_osc + u_act * self.D_skip.float()) * F.silu(z.float())
 
         out = residual + self.out_proj(y.to(x_t.dtype))
