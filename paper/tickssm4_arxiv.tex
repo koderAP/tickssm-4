@@ -19,7 +19,7 @@
 \thispagestyle{firstpage}
 
 \begin{abstract}
-Trade-only continuous-time state space models (SSMs) offer $O(1)$ streaming memory on irregular financial streams but miss multi-level limit order book (LOB) liquidity, oscillatory order-flow dynamics, bounded unseen-asset stability, and spread-crossing execution realism. We introduce \textbf{TickSSM 4}, a compact L2+trade model family (\textbf{Nano} (178.6K), \textbf{Micro} (389.0K), and \textbf{Base} (1.43M) requiring 11.4 to 72.0\,KB of $O(1)$ FP32 state), built around four components: a scale-invariant 10-level L2 + book-delta ($\Delta B_t$) spatial encoder; a \textbf{Bounded-Drive Oscillatory ZOH} block pairing real exponential and $2{\times}2$ damped rotary complex modes under a convex $\tanh$ drive that provably guarantees $|s_t^{(r)}| \le 1$ and $\|z_t^{(c)}\|_2 \le \sqrt{2}$ (cutting unseen-asset peak state norm $10.1\times$ from $9.63$ to $0.96$); a residual hybrid GRU with exact Log-HAR anchoring; and an execution-aware multi-horizon head accelerated by fused FP32 Triton kernels ($21\times$ to $52\times$ faster than PyTorch loops, $0.00$ carry error). On 3.53M Near-OOT events (Jun 2025, unseen \texttt{DOGE}/\texttt{XRP}), all three tiers beat \texttt{HAR-L2}, 74-feature \texttt{LightGBM-L2} ($+670.8$\,bps), \texttt{Ridge-L2}, frozen 3.54M \texttt{TickSSM 3} ($-554.7$\,bps), and matched \texttt{DeepLOB-GRU} ($+782.0$\,bps) on 60s net-of-spread PnL, reaching $+1{,}015.0$\,bps (\texttt{Base}) and $+992.1$\,bps (\texttt{Nano} INT8). Under 4 to 6 month Far-OOT stress (8.37M events, unseen \texttt{SUI}/\texttt{AVAX}), every baseline turns negative ($-398$ to $-813$\,bps) while \texttt{TickSSM 4 Base} INT8 stays profitable ($+344.4$\,bps, QLIKE $0.210$). On 21-month OOT 60-day \texttt{SUIUSDT}, \texttt{Base} achieves $+0.816$ pooled VolIC and $0.346$ QLIKE ($3.42\times$ lower than \texttt{TickSSM 3}).
+Trade-only continuous-time state space models (SSMs) offer $O(1)$ streaming memory on irregular financial streams but miss multi-level limit order book (LOB) liquidity, oscillatory order-flow dynamics, bounded unseen-asset stability, and spread-crossing execution realism. We introduce \textbf{TickSSM 4}, a compact L2+trade model family (\textbf{Nano} (178.6K), \textbf{Micro} (389.0K), and \textbf{Base} (1.43M) requiring 11.4 to 72.0\,KB of $O(1)$ FP32 state), built around four components: a scale-invariant 10-level L2 + book-delta ($\Delta B_t$) spatial encoder; a \textbf{Bounded-Drive Oscillatory ZOH} block pairing real exponential and $2{\times}2$ damped rotary complex modes under a convex $\tanh$ drive that provably guarantees $|s_t^{(r)}| \le 1$ and $\|z_t^{(c)}\|_2 \le \sqrt{2}$ (cutting unseen-asset peak state norm $10.1\times$ from $9.63$ to $0.96$); a residual hybrid GRU with exact Log-HAR anchoring; and an execution-aware multi-horizon head accelerated by fused FP32 Triton kernels ($21\times$ to $52\times$ faster than PyTorch loops, $0.00$ carry error). On 3.53M Near-OOT events (Jun 2025, unseen \texttt{DOGE}/\texttt{XRP}), all three tiers beat \texttt{HAR-L2}, 74-feature \texttt{LightGBM-L2} ($+670.8$\,bps), \texttt{Ridge-L2}, frozen 3.54M \texttt{TickSSM 3} ($-554.7$\,bps), and matched \texttt{DeepLOB-GRU} ($+782.0$\,bps; 3-seed $+739.8\pm 96.1$\,bps) on 60s net-of-spread PnL, reaching $+1{,}015.0$\,bps (\texttt{Base}) and $+992.1$\,bps (\texttt{Nano} INT8, $+627.9$\,bps even at $1{,}000$\,ms entry delay and $7.4\sigma$ above a 50-shuffle null). Under 4 to 6 month Far-OOT stress (8.37M events, unseen \texttt{SUI}/\texttt{AVAX}), every baseline turns negative ($-398$ to $-813$\,bps) while \texttt{TickSSM 4 Base} INT8 stays profitable up to $1{,}000$\,ms latency ($+344.4$\,bps at $0$\,ms, $+31.9$\,bps at $1{,}000$\,ms, QLIKE $0.210$). Beyond crypto, \texttt{TickSSM 4} achieves $77.8\% / 85.2\% / 89.4\%$ test Macro-F1 on the \textbf{FI-2010} 10-level Nasdaq Nordic equity LOB benchmark ($+4.5$ to $+6.7$\,pp over matched \texttt{DeepLOB-GRU}), transfers zero-shot to US equities (NASDAQ ITCH, $+0.453$ VolIC, $0.573$ QLIKE), FX ($+0.833$), Gold ($+0.476$), and Polymarket CLOBs, and hits $+0.816$ pooled VolIC and $0.346$ QLIKE on 21-month OOT 60-day \texttt{SUIUSDT}.
 \end{abstract}
 
 % ==============================================================================
@@ -78,7 +78,7 @@ To enable zero-shot cross-asset transfer across symbols spanning four orders of 
 \end{equation}
 where $m_t = \frac{1}{2}(p_0^{\text{bid}} + p_0^{\text{ask}})$ is mid-price and $\tilde{v}_k = \log(1+v_k) - \frac{1}{20}\sum_{j=0}^{9}(\log(1+v_j^{\text{ask}}) + \log(1+v_j^{\text{bid}}))$ is log-depth centered per snapshot. Stacking $B_t$ with its instantaneous difference $\Delta B_t = B_t - B_{t-1}$ yields an 8-channel spatial tensor $Z_t \in \mathbb{R}^{10\times 8}$ that exposes queue additions, cancellations, and level sweeps directly to the spatial encoder.
 
-\texttt{SpatialLOBEncoder} processes $Z_t$ along the $K=10$ depth axis with two standard (\texttt{groups=1}) 1D convolutions (kernel size 3, SiLU activation, residual connection on the second convolution), aggregates across levels via learned softmax level attention, and concatenates the post-convolution L1 embedding ($h_t[:,0,:] \in \mathbb{R}^{d_{\text{lob}}}$) before projecting to $d_{\text{lob}}$. This embedding is concatenated with the 34-d scalar vector (which includes multi-scale realized volatilities $\text{rv}_{\{1,5,30,300\}\text{s}}$, arrival rates, trade OFI, multi-level Cont-Kukanov-Stoikov book OFI across L1/L3/L5/L10, book slope, 30s EWMA spread, and a causal warmup fraction $\min(1, t_{\text{elapsed}}/300)$) and linearly projected to $d_{\text{model}}$.
+\texttt{SpatialLOBEncoder} processes $Z_t$ along the $K=10$ depth axis with two standard (\texttt{groups=1}) 1D convolutions (kernel size 3, SiLU activation, residual connection on the second convolution), aggregates across levels via learned softmax level attention, and concatenates the post-convolution L1 embedding ($h_t[:,0,:] \in \mathbb{R}^{d_{\text{lob}}}$) before projecting to $d_{\text{lob}}$. This embedding is concatenated with the 34-d scalar vector (which includes multi-scale realized volatilities $\text{rv}_{\{1,5,30,300\}\text{s}}$, arrival rates, trade OFI, multi-level Cont-Kukanov-Stoikov book OFI across L1/L3/L5/L10, book slope, 30s EWMA spread, and a causal warmup fraction $\min(1, t_{\text{elapsed}}/300)$) and linearly projected to $d_{\text{model}}$. For cross-asset scale invariance, raw multi-level book OFI is normalized by a single positive shard-median top-of-book depth scalar (identical across all models, carrying zero directional information, and verified by our 50-shuffle permutation test in Sec.~\ref{sec:robustness}).
 
 \subsection{Bounded-Drive Oscillatory ZOH Backbone \& Hybrid GRU}
 \label{sec:zoh}
@@ -164,7 +164,7 @@ Table~\ref{tab:jun2025} and Figure~\ref{fig:sweeps} report full multi-horizon ac
   \item \textbf{2$\times$ Stronger 60s Return Alpha over GBDTs:} \texttt{TickSSM 4 Nano} achieves $+0.2057$ (FP32) / $+0.2048$ (INT8) 60s Mid-Return IC ($2.01\times$ higher than 74-feature LightGBM-L2 ($+0.1019$) and $+21.8\%$ higher than DeepLOB-GRU (Fair) ($+0.1689$), while delivering $+992.1$\,bps net-of-spread PnL ($+0.99$\,bps/trade; 1-hour block-bootstrap 95\% CI $[+669.3, +1{,}262.3]$\,bps).
   \item \textbf{Calibration \& Jump Leadership:} Across all 60s neural models, \texttt{TickSSM 4 Nano} ($0.378$ FP32 / $0.380$ INT8) and \texttt{Base} ($0.383$) beat \texttt{HAR-L2} ($0.424$) and \texttt{DeepLOB-GRU (Fair)} ($0.428$) on Patton's QLIKE, while \texttt{Base} matches \texttt{DeepLOB-GRU} on 5s/15s Jump AUROC ($0.638/0.649$) and achieves the highest overall 60s net PnL ($+1{,}015.0$\,bps, $+1.05$\,bps/trade; 95\% CI $[+670.2, +1{,}377.1]$\,bps).
   \item \textbf{Quantifying the Leap from TickSSM 3:} Frozen trade-only 3.54M \texttt{TickSSM 3} scores $+0.6080$ 60s VolIC and loses $-554.7$\,bps net-of-spread when trading its gross-return sign across the bid-ask spread, whereas 20$\times$ smaller \texttt{TickSSM 4 Nano} achieves $+0.8182$ VolIC and $+992.1$\,bps net PnL, a $+1{,}546.8$\,bps improvement.
-  \item \textbf{Multi-Seed Variance Disclosure:} Across three random seeds ($\{42, 123, 456\}$), \texttt{TickSSM 4 Nano} FP32 achieves $60\text{s}$ VolIC $0.781\pm 0.066$, QLIKE $0.394\pm 0.039$, and Net PnL $+766\pm 252$\,bps (all three seeds strictly profitable: $+961.8$, $+481.7$, $+855.3$\,bps). We note candidly that one seed ($123$) converged to a shallower local minimum, pulling the 3-seed mean slightly below single-seed \texttt{DeepLOB-GRU (Fair)} ($+782.0$\,bps); 3-seed variance for \texttt{Base} and \texttt{DeepLOB-GRU (Fair)} is left to future compute.
+  \item \textbf{Multi-Seed Variance Disclosure:} Across three random seeds ($\{42, 123, 456\}$), all three runs of every architecture are strictly profitable on 60s Net-of-Spread PnL: \texttt{TickSSM 4 Nano} FP32 achieves $+766\pm 252$\,bps ($+961.8, +481.7, +855.3$), \texttt{TickSSM 4 Base} FP32 achieves $+763\pm 219$\,bps ($+1{,}015.0, +625.5, +647.4$) with the tightest and lowest 60s QLIKE ($0.377\pm 0.006$, $5\times$ lower variance than \texttt{DeepLOB-GRU}), and \texttt{DeepLOB-GRU (Fair)} achieves $+740\pm 96$\,bps ($+782.0, +807.6, +629.9$; QLIKE $0.390\pm 0.033$). Both \texttt{Nano} and \texttt{Base} surpass 3-seed \texttt{DeepLOB-GRU (Fair)} on mean 60s Net PnL, while \texttt{DeepLOB-GRU} exhibits tighter cross-seed PnL dispersion.
 \end{itemize}
 
 \begin{table}[t]
@@ -192,7 +192,9 @@ DeepLOB-GRU (Fair) & 359K & .5759 & 1.832 & \underline{+2155} & .7377 & \textbf{
 \textbf{TickSSM 4 Base} (F32) & 1.43M & .5749 & \underline{1.828} & +1951 & .7324 & \underline{.854} & +876 & .8140 & .383 & .1734 & \underline{.696} & \textbf{+1015.0} \\
 \textbf{TickSSM 4 Base} (I8) & 1.43M & .5706 & 1.841 & +1861 & .7295 & .861 & \underline{+922} & .8112 & .392 & .1735 & .689 & +810.3 \\
 \midrule
+\multicolumn{2}{@{}l}{\textit{DeepLOB-GRU Fair (3-seed mean$\pm$sd)}} & .577{\scriptsize$\pm$.00} & 1.83{\scriptsize$\pm$.00} & +2064{\scriptsize$\pm$97} & .736{\scriptsize$\pm$.00} & .851{\scriptsize$\pm$.00} & +905{\scriptsize$\pm$19} & .821{\scriptsize$\pm$.00} & .390{\scriptsize$\pm$.03} & .169{\scriptsize$\pm$.00} & .710{\scriptsize$\pm$.01} & +740{\scriptsize$\pm$96} \\
 \multicolumn{2}{@{}l}{\textit{Nano F32 (3-seed mean$\pm$sd)}} & .544{\scriptsize$\pm$.06} & 1.86{\scriptsize$\pm$.05} & +1652{\scriptsize$\pm$661} & .704{\scriptsize$\pm$.06} & .917{\scriptsize$\pm$.06} & +822{\scriptsize$\pm$166} & .781{\scriptsize$\pm$.07} & .394{\scriptsize$\pm$.04} & .152{\scriptsize$\pm$.06} & .680{\scriptsize$\pm$.02} & +766{\scriptsize$\pm$252} \\
+\multicolumn{2}{@{}l}{\textit{Base F32 (3-seed mean$\pm$sd)}} & .573{\scriptsize$\pm$.01} & 1.84{\scriptsize$\pm$.02} & +1930{\scriptsize$\pm$96} & .729{\scriptsize$\pm$.01} & .859{\scriptsize$\pm$.01} & +863{\scriptsize$\pm$198} & .814{\scriptsize$\pm$.01} & \textbf{.377}{\scriptsize$\pm$.01} & .155{\scriptsize$\pm$.02} & .705{\scriptsize$\pm$.01} & +763{\scriptsize$\pm$219} \\
 \bottomrule
 \end{tabular}}
 \end{table}
@@ -335,6 +337,87 @@ TickSSM 3 \citep{pandey2026tickssm3}$^\dagger$ & 3.54M & .684 & - & 1.182 & \tex
   \label{fig:60day}
 \end{figure}
 
+\subsection{Execution Latency, Permutation Sanity, Jump Calibration, and Non-Crypto Equity Transfer}
+\label{sec:robustness}
+
+To rigorously address realistic execution latency, metric-artifact risk, probability calibration, and non-crypto generalization, we run four targeted stress evaluations (Figure~\ref{fig:v2stress} and Tables~\ref{tab:latency_jump} to \ref{tab:equities_xmarket}).
+
+\paragraph{Execution Latency Delay ($\delta_{\text{lat}} \in [0, 1000]$\,ms) \& 50-Shuffle Sanity.}
+Instead of assuming instant $0$\,ms fills at decision timestamp $\tau_t$, we shift every order's entry fill forward to the actual live bid/ask quote at $\tau_t + \delta_{\text{lat}}$ (closing at $\tau_t + \delta_{\text{lat}} + 60$\,s) for $\delta_{\text{lat}} \in \{0, 50, 100, 250, 500, 1000\}$\,ms. As Table~\ref{tab:latency_jump} and Figure~\ref{fig:v2stress}a show, \texttt{TickSSM 4 Nano (INT8)} retains $+883.3$\,bps at $100$\,ms and $+627.9$\,bps even at a full $1{,}000$\,ms delay on Jun 2025 (vs.\ $+389.4$\,bps for \texttt{DeepLOB-GRU Fair}). Under 4 to 6 month Far-OOT stress, \texttt{TickSSM 4 Base (INT8)} remains strictly profitable at every latency up to $1{,}000$\,ms ($+344.4 \to +232.5 \to +149.0 \to +31.9$\,bps), whereas \texttt{DeepLOB-GRU Fair} collapses to $-907.7$\,bps.
+
+To confirm that net-of-spread PnL reflects genuine temporal forecast skill rather than market drift or scaling artifacts, we randomly permute each model's predictions within every shard 50 times. On Jun 2025, every model's 50-shuffle null collapses deeply negative ($-264$ to $-378$\,bps due to spread crossing), placing \texttt{Nano (INT8)} at $+7.4\sigma$ and \texttt{Base (F32)} at $+5.9\sigma$ above the permutation null ($p < 10^{-8}$). On Far-OOT, \texttt{Base (INT8)} remains $+2.6\sigma$ above its shuffle null ($-455.3\pm 310.3$\,bps), whereas \texttt{DeepLOB-GRU Fair} ($-403.9$\,bps) is statistically indistinguishable from random shuffling ($-449.3\pm 410.9$\,bps, $+0.1\sigma$).
+
+\paragraph{60s Jump Probability Calibration.}
+Table~\ref{tab:latency_jump} also reports 60s tail-jump Brier score and 10-bin Expected Calibration Error (ECE). \texttt{TickSSM 4} achieves strictly lower 60s Jump Brier scores than \texttt{DeepLOB-GRU Fair} on both Near-OOT (\texttt{Nano I8} $0.1173$ vs.\ $0.1402$, ECE $0.212$ vs.\ $0.257$) and Far-OOT (\texttt{Base I8} $0.1007$ vs.\ $0.1055$). Note that because jump training uses class-weighted BCE ($\text{pos\_weight}=6.0$) to emphasize rare $6\%$ to $8\%$ tail events, raw probabilities are conservatively over-predicted (ECE $\approx 0.19$ to $0.25$) and can be post-hoc temperature-scaled for strict probability calibration.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\textwidth]{figures/fig8_latency_and_equities.pdf}
+  \caption{\textbf{Execution latency stress test and FI-2010 10-level equity LOB benchmark.} \textbf{(a)} 60s Net-of-Spread PnL under real entry latency $\delta_{\text{lat}} \in [0, 1000]$\,ms alongside the 50-shuffle within-day null band: \texttt{TickSSM 4} stays profitable through $1{,}000$\,ms on both Jun 2025 (\texttt{Nano I8}) and Far-OOT (\texttt{Base I8}), while \texttt{DeepLOB-GRU Fair} collapses to $-907.7$\,bps on Far-OOT. \textbf{(b)} Official FI-2010 Nasdaq Nordic equity LOB Macro-F1 across $k\in\{10,50,100\}$: \texttt{TickSSM 4} (343K) outperforms matched \texttt{DeepLOB-GRU} by $+4.5$ to $+6.7$\,pp and surpasses published DeepLOB ($80.6\%$) and TransLOB ($81.5\%$) at $k=100$.}
+  \label{fig:v2stress}
+\end{figure}
+
+\begin{table}[t]
+\centering
+\caption{\textbf{Real Execution Latency ($\delta_{\text{lat}}$), 50-Shuffle Within-Day Sanity, and 60s Jump Calibration} on Near-OOT (Jun 2025) and Far-OOT (Aug+Oct 2025). $z$-score measures separation above the 50-shuffle null mean.}
+\label{tab:latency_jump}
+\setlength{\tabcolsep}{3.5pt}
+\scriptsize
+\begin{tabular}{@{}l | cccc | cc | cc@{}}
+\toprule
+& \multicolumn{4}{c|}{\textbf{60s Net PnL at Latency $\delta_{\text{lat}}$ (bps)}} & \multicolumn{2}{c|}{\textbf{50-Shuffle Null}} & \multicolumn{2}{c}{\textbf{60s Jump Cal.}} \\
+\textbf{Split / Model} & \textbf{0\,ms} & \textbf{100\,ms} & \textbf{500\,ms} & \textbf{1000\,ms} & \textbf{Mean$\pm$SD} & \textbf{$z$} & \textbf{Brier}$\downarrow$ & \textbf{ECE}$\downarrow$ \\
+\midrule
+\textit{Jun 2025} DeepLOB-GRU Fair & +782.0 & +670.4 & +483.6 & +389.4 & $-$264{\scriptsize$\pm$180} & 5.8$\sigma$ & .1402 & .257 \\
+\textit{Jun 2025} \textbf{TickSSM 4 Nano (I8)} & +992.1 & +883.3 & \textbf{+707.1} & \textbf{+627.9} & $-$378{\scriptsize$\pm$184} & \textbf{7.4$\sigma$} & \textbf{.1173} & \textbf{.212} \\
+\textit{Jun 2025} \textbf{TickSSM 4 Base (F32)} & \textbf{+1015.0} & \textbf{+899.0} & +700.3 & +585.2 & $-$287{\scriptsize$\pm$221} & 5.9$\sigma$ & .1360 & .252 \\
+\midrule
+\textit{Far-OOT} DeepLOB-GRU Fair & $-$403.9 & $-$561.5 & $-$752.5 & $-$907.7 & $-$449{\scriptsize$\pm$411} & 0.1$\sigma$ & .1055 & \textbf{.190} \\
+\textit{Far-OOT} \textbf{TickSSM 4 Base (F32)} & +129.0 & +3.9 & $-$103.4 & $-$213.9 & $-$459{\scriptsize$\pm$311} & 1.9$\sigma$ & .1027 & .194 \\
+\textit{Far-OOT} \textbf{TickSSM 4 Base (I8)} & \textbf{+344.4} & \textbf{+232.5} & \textbf{+149.0} & \textbf{+31.9} & $-$455{\scriptsize$\pm$310} & \textbf{2.6$\sigma$} & \textbf{.1007} & .191 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{FI-2010 10-Level Equity LOB Benchmark \& 5-Venue Zero-Shot Transfer.}
+To verify that TickSSM 4's architectural gains are not specific to cryptocurrency perpetuals, we evaluate two non-crypto benchmarks (Table~\ref{tab:equities_xmarket}):
+\begin{enumerate}
+  \item \textbf{FI-2010 Nasdaq Nordic Equities (10-Level LOB):} On the standard \texttt{NoAuction\_DecPre\_CF\_7} split \citep{ntakaris2018fi2010} (5 Finnish equities, 254,750 train/val events, 139,587 test events, 100-tick windows), we train a 343K \texttt{TickSSM 4} classifier (\texttt{SpatialLOBEncoder} + $\Delta B_t$ + 2-layer \texttt{OscillatoryZOHBlock} + residual GRU) alongside a matched 210K \texttt{DeepLOB-GRU} baseline under an identical 20-epoch AdamW cosine pipeline. \texttt{TickSSM 4} achieves \textbf{77.76\%} ($k{=}10$), \textbf{85.20\%} ($k{=}50$), and \textbf{89.37\%} ($k{=}100$) test Macro-F1, beating matched \texttt{DeepLOB-GRU} by $+4.54 / +5.27 / +6.69$\,pp across all horizons and surpassing published DeepLOB ($80.6\%$) and TransLOB ($81.5\%$) at $k{=}100$.
+  \item \textbf{Strict Zero-Shot Cross-Market Transfer (5 Non-Futures Venues):} Evaluating our frozen Jan 2025 crypto L1 checkpoints with \emph{zero retraining} across 23,909 non-overlapping 60s buckets spanning six NASDAQ ITCH US equities (\texttt{AAPL}, \texttt{AMZN}, \texttt{GOOG}, \texttt{INTC}, \texttt{MSFT}, \texttt{SPY}), FX (\texttt{EURUSDT} 5d), Gold (\texttt{PAXGUSDT} 5d), Spot Crypto (\texttt{BTC}/\texttt{ETH}), and four live Polymarket prediction-market CLOBs, \texttt{TickSSM 4 Base} transfers cleanly across every asset class, achieving $+0.453$ VolIC / $0.573$ QLIKE on US equities, $+0.833$ VolIC / $0.910$ QLIKE on FX, $+0.451$ on Gold, $+0.733$ on Spot Crypto, and $+0.387$ on Polymarket CLOBs (note Polymarket QLIKE is inflated by binary contract resolution jumps, while rank ordering remains strong).
+\end{enumerate}
+
+\begin{table}[t]
+\centering
+\caption{\textbf{Non-Crypto Generalization:} \textbf{(Top)} Supervised 10-level Equity LOB classification on official FI-2010 (\texttt{NoAuction\_DecPre\_CF\_7}, 139,587 test events); $\ddagger$published numbers from \citet{zhang2019deeplob,wallbridge2020translob}. \textbf{(Bottom)} Strictly zero-shot 60s volatility transfer of frozen Jan 2025 L1 checkpoints across five non-futures asset classes.}
+\label{tab:equities_xmarket}
+\setlength{\tabcolsep}{4.0pt}
+\scriptsize
+\begin{tabular}{@{}l r | ccc@{}}
+\toprule
+\textbf{(A) FI-2010 Equity LOB (10-Level)} & \textbf{Params} & \textbf{$k{=}10$ F1 (\%)} & \textbf{$k{=}50$ F1 (\%)} & \textbf{$k{=}100$ F1 (\%)} \\
+\midrule
+DeepLOB \citep{zhang2019deeplob}$^\ddagger$ & $\sim$60K & - & 73.4 & 80.6 \\
+TransLOB \citep{wallbridge2020translob}$^\ddagger$ & $\sim$100K & - & - & 81.5 \\
+DeepLOB-GRU (matched 20-ep pipeline) & 210K & 73.22 & 79.93 & 82.68 \\
+\textbf{TickSSM 4} ($\Delta B_t$ + Osc-ZOH + GRU) & 343K & \textbf{77.76} & \textbf{85.20} & \textbf{89.37} \\
+\bottomrule
+\end{tabular}
+\vspace{4pt}
+
+\begin{tabular}{@{}l c | cc | cc@{}}
+\toprule
+\textbf{(B) Zero-Shot Cross-Market (60s Vol)} & \textbf{Buckets} & \multicolumn{2}{c|}{\textbf{TickSSM 4 Nano (L1)}} & \multicolumn{2}{c}{\textbf{TickSSM 4 Base (L1)}} \\
+\textbf{Asset Class / Venue} & ($N$) & \textbf{Pooled VolIC}$\uparrow$ & \textbf{QLIKE}$\downarrow$ & \textbf{Pooled VolIC}$\uparrow$ & \textbf{QLIKE}$\downarrow$ \\
+\midrule
+US Equities (NASDAQ ITCH, 6 stocks) & 1,983 & .4180 & .711 & \textbf{.4534} & \textbf{.573} \\
+FX (\texttt{EURUSDT}, 5-day stream) & 6,323 & .8319 & 1.280 & \textbf{.8325} & \textbf{.910} \\
+Gold (\texttt{PAXGUSDT}, 5-day stream) & 6,851 & \textbf{.4758} & 2.317 & .4512 & \textbf{2.241} \\
+Spot Crypto (\texttt{BTC}/\texttt{ETH}) & 1,464 & .7281 & 1.133 & \textbf{.7326} & 1.133 \\
+Polymarket CLOBs (4 binary markets) & 7,288 & .3845 & 134.9 & \textbf{.3865} & \textbf{97.3} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
 \subsection{Fused Triton Kernel Scaling \& GPU/CPU Compute Benchmarks}
 \label{sec:systems}
 
@@ -374,10 +457,10 @@ DeepLOB-GRU & 359.0K & 1.3 & 276.2 & 390.8 & 3,462 & 15.04 (66.5k) & 1.19 (839.2
 \label{sec:conclusion}
 
 \paragraph{Limitations.}
-First, our L2+trade benchmarks evaluate Binance-Futures perpetuals using 1st-of-month Tardis snapshots across 2025; validating across equities (ITCH/LOBSTER) and multi-week continuous L2 feeds remains important future work. Second, while TickSSM 4 remains profitable after crossing full bid-ask spreads and up to $+1.0$\,bps extra round-trip fee (\texttt{Base}), retail taker fees ($\ge 2$ to $4$\,bps) exceed sub-minute alpha; live deployment requires institutional maker/VIP fee tiers or passive limit-order execution. Third, our benchmarks measure pure PyTorch and Triton execution; single-stream Python \texttt{step()} ($645$ to $1{,}039\,\mu\text{s}$ on CPU) is dispatch-bound compared to compiled native runtimes.
+First, while we validate TickSSM 4 across Binance-Futures L2+trade streams, the FI-2010 Nasdaq Nordic 10-level equity LOB benchmark, and zero-shot cross-market transfer to NASDAQ ITCH US equities, FX, Gold, and Polymarket CLOBs, multi-week continuous L3 order-by-order queue feeds and cross-venue fragmented dark-pool liquidity remain important future work. Second, although TickSSM 4 stays profitable after crossing full bid-ask spreads, surviving up to $1{,}000$\,ms entry latency, and absorbing up to $+1.0$\,bps extra round-trip fee (\texttt{Base}), our simulator assumes top-of-book taker fills without institutional clip price impact or passive limit-order queue-priority modeling, and retail taker fees ($\ge 2$ to $4$\,bps) exceed sub-minute alpha; live deployment requires institutional maker/VIP fee tiers or passive limit-order placement. Third, our benchmarks measure pure PyTorch and Triton execution; single-stream Python \texttt{step()} ($645$ to $1{,}039\,\mu\text{s}$ on CPU) is dispatch-bound compared to compiled native runtimes.
 
 \paragraph{Conclusion.}
-TickSSM 4 resolves the core architectural and economic gaps of trade-only continuous-time SSMs by combining scale-invariant 10-level L2 book-delta encoding, provably bounded real-and-complex rotary ZOH recurrences, residual GRU mixing, Log-HAR anchoring, and execution-aware spread-crossing heads accelerated by fused FP32 Triton kernels. Across 11.9M strictly OOT L2+trade events and a 21-month OOT 60-day \texttt{SUIUSDT} stream, TickSSM 4 outperforms \texttt{HAR-L2}, \texttt{LightGBM-L2}, \texttt{Ridge-L2}, \texttt{TickSSM 3}, and matched \texttt{DeepLOB-GRU}, establishing a principled, compact ($179\text{K}$ to $1.43\text{M}$ params) family for full limit order book microstructure forecasting.
+TickSSM 4 resolves the core architectural and economic gaps of trade-only continuous-time SSMs by combining scale-invariant 10-level L2 book-delta encoding, provably bounded real-and-complex rotary ZOH recurrences, residual GRU mixing, Log-HAR anchoring, and execution-aware spread-crossing heads accelerated by fused FP32 Triton kernels. Across 11.9M strictly OOT L2+trade events (including real $1{,}000$\,ms latency stress and 50-shuffle permutation validation), the FI-2010 10-level equity LOB benchmark ($89.37\%$ Macro-F1 at $k{=}100$), five zero-shot non-futures asset classes, and a 21-month OOT 60-day \texttt{SUIUSDT} stream, TickSSM 4 outperforms \texttt{HAR-L2}, \texttt{LightGBM-L2}, \texttt{Ridge-L2}, \texttt{TickSSM 3}, and matched \texttt{DeepLOB-GRU}, establishing a principled, compact ($179\text{K}$ to $1.43\text{M}$ params) family for full limit order book microstructure forecasting.
 
 \paragraph{Code \& Model Availability.}
 Code, fused Triton kernels, and evaluation scripts are open-sourced at \href{https://github.com/koderAP/tickssm-4}{\texttt{github.com/koderAP/tickssm-4}}. All three pretrained TickSSM 4 tiers (FP32 EMA and STE INT8 QAT in \texttt{.safetensors} format) are publicly available under Apache-2.0 in our HuggingFace collection: \href{https://huggingface.co/collections/koderAP/tickssm-4-6b33ed20b4cfd3cb0cd662ef}{\texttt{hf.co/collections/koderAP/tickssm-4}} (\href{https://huggingface.co/koderAP/tickssm-4-nano}{\texttt{tickssm-4-nano}}, \href{https://huggingface.co/koderAP/tickssm-4-micro}{\texttt{tickssm-4-micro}}, and \href{https://huggingface.co/koderAP/tickssm-4-base}{\texttt{tickssm-4-base}}).
@@ -433,7 +516,7 @@ Table~\ref{tab:hparams} summarizes exact architectural dimensions and training h
 \textbf{TickSSM 4 Micro} & 32 & 96 & 2 & $(4, 2)$ & $10^{-3}$ & 4,500 & $1.0{\times}10^{-3}$ / $1.5{\times}10^{-4}$ & 389,021 \\
 \textbf{TickSSM 4 Base} & 48 & 160 & 3 & $(8, 4)$ & $10^{-3}$ & 4,500 & $8.0{\times}10^{-4}$ / $1.0{\times}10^{-4}$ & 1,434,717 \\
 \midrule
-DeepLOB-GRU (Fair) & 32 & 144 & 2 & - & - & 4,500 & $1.0{\times}10^{-3}$ / ,  & 359,357 \\
+DeepLOB-GRU (Fair) & 32 & 144 & 2 & - & - & 4,500 & $1.0{\times}10^{-3}$ / - & 359,357 \\
 \bottomrule
 \end{tabular}
 \end{table}

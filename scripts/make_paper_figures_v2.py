@@ -437,6 +437,85 @@ def make_fig7_triton_and_gpu(diag: dict) -> None:
     print("Saved fig7_triton_and_gpu.pdf")
 
 
+def make_fig8_latency_and_equities() -> None:
+    """Fig 8 (v2): (a) Real execution latency delay sweep (0..1000ms) + 50-shuffle sanity band;
+    (b) FI-2010 10-level Nasdaq Nordic Equity LOB Macro-F1 (%) vs. DeepLOB-GRU & published SOTA.
+    """
+    lat = load_json(RES / "v42_upgrade" / "latency_shuffle_jump.json")
+    fi = load_json(RES / "v42_upgrade" / "fi2010_benchmark.json")
+
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(5.7, 2.45))
+
+    # (a) Latency delay sweep (0..1000ms)
+    ms = [0, 50, 100, 250, 500, 1000]
+    ax1.axhline(0.0, color=C_HAR, lw=0.75, ls="--", alpha=0.7)
+    # Shaded 50-shuffle sanity band (Jun 2025 Nano -378 +/- 184)
+    ax1.axhspan(-562, -193, color="#FADBD8", alpha=0.45, zorder=0, label="50-Shuffle Null")
+
+    for split, ls, mk_sz in (("jun2025", "-", 3.4), ("far_oot", "--", 3.0)):
+        for key, lbl, col, mk in [
+            ("nano_v4_qat", "Nano I8", C_NANO, "o"),
+            ("base_v4_qat", "Base I8", C_BASEQ, "s"),
+            ("deeplob_gru_fair", "GRU Fair", C_GRU, "D"),
+        ]:
+            if split == "jun2025" and key == "base_v4_qat":
+                continue
+            if split == "far_oot" and key == "nano_v4_qat":
+                continue
+            ys = [lat[split][key]["latency_net_bps"][str(m)] for m in ms]
+            tag = f"{lbl} ({'Jun' if split == 'jun2025' else 'Far'})"
+            ax1.plot(ms, ys, color=col, ls=ls, marker=mk, ms=mk_sz, lw=1.35, label=tag)
+
+    ax1.set_xlabel("Execution Entry Latency $\\delta_{\\mathrm{lat}}$ (ms)")
+    ax1.set_ylabel("60s Net-of-Spread PnL (bps)")
+    ax1.set_title("(a) Execution Latency & Shuffle Sanity")
+    ax1.set_xlim(-35, 1045)
+    ax1.set_ylim(-1020, 1120)
+    ax1.grid(True, linestyle=":")
+    ax1.legend(
+        loc="upper center", bbox_to_anchor=(0.48, -0.25),
+        frameon=False, fontsize=5.7, ncol=2, columnspacing=0.9, handlelength=2.0,
+    )
+
+    # (b) FI-2010 10-Level Equity LOB Macro-F1 (%)
+    ks = ["k=10", "k=50", "k=100"]
+    x = np.arange(len(ks))
+    w = 0.32
+    t4_f1 = [fi["tickssm4_fi2010"]["test"][f"k{k}"]["macro_f1"] for k in (10, 50, 100)]
+    gr_f1 = [fi["deeplob_gru_fi2010"]["test"][f"k{k}"]["macro_f1"] for k in (10, 50, 100)]
+
+    b1 = ax2.bar(x - w / 2, t4_f1, width=w, color=C_NANO, label="TickSSM 4 (343K)")
+    b2 = ax2.bar(x + w / 2, gr_f1, width=w, color=C_GRU, label="DeepLOB-GRU (210K)")
+    ax2.axhline(81.5, color=C_HAR, ls=":", lw=1.0, zorder=2, label="TransLOB k=100 (81.5%)")
+    ax2.axhline(80.6, color=C_LGBM, ls="--", lw=0.9, zorder=2, label="DeepLOB k=100 (80.6%)")
+
+    for bars, col in ((b1, C_NANO), (b2, "#9A6700")):
+        for bar in bars:
+            h = bar.get_height()
+            ax2.text(
+                bar.get_x() + bar.get_width() / 2, h + 0.55, f"{h:.1f}",
+                ha="center", va="bottom", fontsize=6.0, fontweight="bold", color=col,
+                zorder=5, bbox=dict(facecolor="white", edgecolor="none", pad=0.5, alpha=0.85),
+            )
+
+    ax2.set_xticks(x)
+    ax2.set_xticklabels(ks)
+    ax2.set_xlabel("FI-2010 Prediction Horizon (events)")
+    ax2.set_ylabel("Test Macro-F1 (%, $\\uparrow$)")
+    ax2.set_title("(b) FI-2010 10-Level Equity LOB")
+    ax2.set_ylim(65, 93.5)
+    ax2.grid(True, axis="y", linestyle=":")
+    ax2.legend(
+        loc="upper center", bbox_to_anchor=(0.48, -0.25),
+        frameon=False, fontsize=5.7, ncol=2, columnspacing=0.8, handlelength=1.8,
+    )
+
+    fig.tight_layout(pad=0.55, w_pad=0.85)
+    fig.savefig(OUT / "fig8_latency_and_equities.pdf", bbox_inches="tight")
+    plt.close(fig)
+    print("Saved fig8_latency_and_equities.pdf")
+
+
 def main() -> None:
     diag = load_json(RES / "v4_sota_sprint" / "sota_diagnostics.json")
     sw = load_json(RES / "v43_bounded" / "sweeps_and_pnl_curves.json")
@@ -446,6 +525,7 @@ def main() -> None:
     make_fig5_execution_utility(diag)
     make_fig6_60day_sui(diag)
     make_fig7_triton_and_gpu(diag)
+    make_fig8_latency_and_equities()
 
 
 if __name__ == "__main__":

@@ -1,0 +1,236 @@
+{
+  "nano_l1": {
+    "US_Equities": {
+      "n_shards": 6,
+      "n_buckets": 1983,
+      "mean_vol_ic": 0.43736772370258087,
+      "pooled_vol_ic": 0.41795299067718217,
+      "qlike": 0.7105526017477755,
+      "per_shard": {
+        "NASDAQ_AAPL_2012-06-21": {
+          "n_buckets": 388,
+          "vol_ic": 0.5765816404409849,
+          "qlike": 0.1969372994486071
+        },
+        "NASDAQ_AMZN_2012-06-21": {
+          "n_buckets": 385,
+          "vol_ic": 0.39797540542359194,
+          "qlike": 0.445538108819564
+        },
+        "NASDAQ_GOOG_2012-06-21": {
+          "n_buckets": 383,
+          "vol_ic": 0.4233656685303405,
+          "qlike": 0.43102368264577434
+        },
+        "NASDAQ_INTC_2012-06-21": {
+          "n_buckets": 385,
+          "vol_ic": 0.4169416844674797,
+          "qlike": 1.2611670338992895
+        },
+        "NASDAQ_MSFT_2012-06-21": {
+          "n_buckets": 384,
+          "vol_ic": 0.26398527289260065,
+          "qlike": 1.2125763211402838
+        },
+        "NASDAQ_SPY_2012-06-21": {
+          "n_buckets": 58,
+          "vol_ic": 0.545356670460488,
+          "qlike": 0.7727806786520652
+        }
+      }
+    },
+    "FX_EUR": {
+      "n_shards": 1,
+      "n_buckets": 6323,
+      "mean_vol_ic": 0.8319109792540065,
+      "pooled_vol_ic": 0.8319109792540065,
+      "qlike": 1.280143262953836,
+      "per_shard": {
+        "FX_EURUSDT_5d": {
+          "n_buckets": 6323,
+          "vol_ic": 0.8319109792540065,
+          "qlike": 1.280143262953836
+        }
+      }
+    },
+    "Gold_XAU": {
+      "n_shards": 1,
+      "n_buckets": 6851,
+      "mean_vol_ic": 0.4757529715626836,
+      "pooled_vol_ic": 0.4757529715626836,
+      "qlike": 2.316910309611625,
+      "per_shard": {
+        "GOLD_PAXGUSDT_5d": {
+          "n_buckets": 6851,
+          "vol_ic": 0.4757529715626836,
+          "qlike": 2.316910309611625
+        }
+      }
+    },
+    "Spot_Crypto": {
+      "n_shards": 2,
+      "n_buckets": 1464,
+      "mean_vol_ic": 0.6624454335863165,
+      "pooled_vol_ic": 0.7280889135041386,
+      "qlike": 1.1330861816418483,
+      "per_shard": {
+        "SPOT_BTCUSDT_2025-01-16": {
+          "n_buckets": 673,
+          "vol_ic": 0.6226117751433448,
+          "qlike": 1.3915217688784418
+        },
+        "SPOT_ETHUSDT_2025-01-16": {
+          "n_buckets": 791,
+          "vol_ic": 0.7022790920292882,
+          "qlike": 0.9132035644354923
+        }
+      }
+    },
+    "Polymarket": {
+      "n_shards": 4,
+      "n_buckets": 7288,
+      "mean_vol_ic": 0.29351341639397877,
+      "pooled_vol_ic": 0.3844844149193058,
+      "qlike": 134.86733125491835,
+      "per_shard": {
+        "POLY_will-satoshi-move-any-bitcoin-in-2026": {
+          "n_buckets": 1051,
+          "vol_ic": 0.4059692397870455,
+          "qlike": 141.44957403196938
+        },
+        "POLY_will-the-fed-decrease-interest-rates-by-25-bps-a": {
+          "n_buckets": 1989,
+          "vol_ic": 0.19221943151057028,
+          "qlike": 51.55777296548171
+        },
+        "POLY_will-the-fed-increase-interest-rates-by-25-bps-a": {
+          "n_buckets": 1381,
+          "vol_ic": 0.31785556319101826,
+          "qlike": 192.62223407191559
+        },
+        "POLY_will-there-be-no-change-in-fed-interest-rates-af": {
+          "n_buckets": 2867,
+          "vol_ic": 0.2580094310872809,
+          "qlike": 162.43107505984887
+        }
+      }
+    }
+  },
+  "base_l1": {
+    "US_Equities": {
+      "n_shards": 6,
+      "n_buckets": 1983,
+      "mean_vol_ic": 0.42547674386074813,
+      "pooled_vol_ic": 0.4533587293883236,
+      "qlike": 0.5732107764156033,
+      "per_shard": {
+        "NASDAQ_AAPL_2012-06-21": {
+          "n_buckets": 388,
+          "vol_ic": 0.572525190768182,
+          "qlike": 0.20018834456693854
+        },
+        "NASDAQ_AMZN_2012-06-21": {
+          "n_buckets": 385,
+          "vol_ic": 0.3659254929008815,
+          "qlike": 0.43866669382395224
+        },
+        "NASDAQ_GOOG_2012-06-21": {
+          "n_buckets": 383,
+          "vol_ic": 0.4161137444807459,
+          "qlike": 0.4145079731704276
+        },
+        "NASDAQ_INTC_2012-06-21": {
+          "n_buckets": 385,
+          "vol_ic": 0.423928722144663,
+          "qlike": 0.9455988545726134
+        },
+        "NASDAQ_MSFT_2012-06-21": {
+          "n_buckets": 384,
+          "vol_ic": 0.2891170744744955,
+          "qlike": 0.8642029481610422
+        },
+        "NASDAQ_SPY_2012-06-21": {
+          "n_buckets": 58,
+          "vol_ic": 0.4852502383955213,
+          "qlike": 0.6112270687823711
+        }
+      }
+    },
+    "FX_EUR": {
+      "n_shards": 1,
+      "n_buckets": 6323,
+      "mean_vol_ic": 0.8325012174820731,
+      "pooled_vol_ic": 0.8325012174820731,
+      "qlike": 0.91012191704093,
+      "per_shard": {
+        "FX_EURUSDT_5d": {
+          "n_buckets": 6323,
+          "vol_ic": 0.8325012174820731,
+          "qlike": 0.91012191704093
+        }
+      }
+    },
+    "Gold_XAU": {
+      "n_shards": 1,
+      "n_buckets": 6851,
+      "mean_vol_ic": 0.4511556274293274,
+      "pooled_vol_ic": 0.4511556274293274,
+      "qlike": 2.2411851318526894,
+      "per_shard": {
+        "GOLD_PAXGUSDT_5d": {
+          "n_buckets": 6851,
+          "vol_ic": 0.4511556274293274,
+          "qlike": 2.2411851318526894
+        }
+      }
+    },
+    "Spot_Crypto": {
+      "n_shards": 2,
+      "n_buckets": 1464,
+      "mean_vol_ic": 0.6436581380497106,
+      "pooled_vol_ic": 0.7326336854021954,
+      "qlike": 1.1332150277020714,
+      "per_shard": {
+        "SPOT_BTCUSDT_2025-01-16": {
+          "n_buckets": 673,
+          "vol_ic": 0.5788846830481348,
+          "qlike": 1.5446894007642151
+        },
+        "SPOT_ETHUSDT_2025-01-16": {
+          "n_buckets": 791,
+          "vol_ic": 0.7084315930512863,
+          "qlike": 0.7831236837440145
+        }
+      }
+    },
+    "Polymarket": {
+      "n_shards": 4,
+      "n_buckets": 7288,
+      "mean_vol_ic": 0.2960998565180241,
+      "pooled_vol_ic": 0.38651958793646163,
+      "qlike": 97.30107241401596,
+      "per_shard": {
+        "POLY_will-satoshi-move-any-bitcoin-in-2026": {
+          "n_buckets": 1051,
+          "vol_ic": 0.4149368539093582,
+          "qlike": 118.10220451762069
+        },
+        "POLY_will-the-fed-decrease-interest-rates-by-25-bps-a": {
+          "n_buckets": 1989,
+          "vol_ic": 0.1859963470317026,
+          "qlike": 8.561719954858699
+        },
+        "POLY_will-the-fed-increase-interest-rates-by-25-bps-a": {
+          "n_buckets": 1381,
+          "vol_ic": 0.32181486058791675,
+          "qlike": 141.99455243302612
+        },
+        "POLY_will-there-be-no-change-in-fed-interest-rates-af": {
+          "n_buckets": 2867,
+          "vol_ic": 0.26165136454311894,
+          "qlike": 129.71086881936031
+        }
+      }
+    }
+  }
+}
