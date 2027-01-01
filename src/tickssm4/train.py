@@ -12,7 +12,7 @@ import numpy as np
 import torch
 from torch.utils.data import DataLoader
 
-from tickssm4.baselines import DeepLOBGRU, HARL2Baseline, LightGBML2Baseline
+from tickssm4.baselines import DeepLOBGRU, HARL2Baseline, LightGBML2Baseline, LOBTransformer
 from tickssm4.data import L2BinaryShard, L2WindowDataset
 from tickssm4.eval import (
     evaluate_predictions_on_shards,
@@ -47,6 +47,8 @@ def build_model(arch: str) -> torch.nn.Module:
         return DeepLOBGRU(d_lob=32, d_model=144, n_layers=2, dropout=0.05, use_lob_delta=False)
     if arch == "deeplob_gru_fair":
         return DeepLOBGRU(d_lob=32, d_model=144, n_layers=2, dropout=0.05, use_lob_delta=True)
+    if arch == "lob_transformer":
+        return LOBTransformer(d_lob=32, d_model=128, n_layers=2, n_heads=4, mlp_ratio=2.0, dropout=0.05, window=512, use_lob_delta=True)
     # True 1-factor controlled ablations on Nano (holding all else identical, a_min=1e-3)
     if arch.startswith("nano_abl_"):
         cfg = nano_v4_preset()
@@ -259,7 +261,7 @@ def main() -> None:
         required=True,
         choices=[
             "nano_v4", "micro_v4", "base_v4", "v3_l1_ablation",
-            "deeplob_gru", "deeplob_gru_fair", "tabular",
+            "deeplob_gru", "deeplob_gru_fair", "lob_transformer", "tabular",
             "nano_abl_no_complex", "nano_abl_unbounded", "nano_abl_no_gru",
             "nano_abl_no_delta", "nano_abl_no_har",
         ],
